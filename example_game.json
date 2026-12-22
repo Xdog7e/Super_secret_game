@@ -1,0 +1,58 @@
+{
+  "name": "Volcano Trek (example)",
+  "discount": 1.0,
+  "start": "camp",
+  "terminals": ["home", "volcano"],
+  "actions": {
+    "camp": {
+      "hike": [
+        {"to": "forest", "prob": 0.8, "reward": -1},
+        {"to": "camp", "prob": 0.2, "reward": -2}
+      ],
+      "treasure": [
+        {"to": "volcano", "prob": 0.9, "reward": 8},
+        {"to": "camp", "prob": 0.1, "reward": 8}
+      ],
+      "tram": [
+        {"to": "river", "prob": 1.0, "reward": -4}
+      ]
+    },
+    "forest": {
+      "cross": [
+        {"to": "bridge", "prob": 0.5, "reward": 0},
+        {"to": "river", "prob": 0.5, "reward": -2}
+      ],
+      "rest": [
+        {"to": "camp", "prob": 1.0, "reward": -1}
+      ]
+    },
+    "river": {
+      "swim": [
+        {"to": "bridge", "prob": 0.6, "reward": -3},
+        {"to": "volcano", "prob": 0.4, "reward": -50}
+      ],
+      "boat": [
+        {"to": "bridge", "prob": 1.0, "reward": -5}
+      ]
+    },
+    "bridge": {
+      "run": [
+        {"to": "home", "prob": 0.7, "reward": 20},
+        {"to": "volcano", "prob": 0.3, "reward": -50}
+      ],
+      "walk": [
+        {"to": "home", "prob": 0.9, "reward": 15},
+        {"to": "cave", "prob": 0.1, "reward": -2}
+      ]
+    },
+    "cave": {
+      "climb": [
+        {"to": "home", "prob": 0.5, "reward": 25},
+        {"to": "cave", "prob": 0.5, "reward": -3}
+      ],
+      "back": [
+        {"to": "bridge", "prob": 1.0, "reward": -1}
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ticket_hall": "side_stairs",
+  "corridor_8": "sprint_ahead",
+  "switch_room": "flip_alpha",
+  "platform_a": "board_local",
+  "platform_b": "cross_track",
+  "maintenance": "unlock_hatch",
+  "signal_tower": "override_grid"
+}

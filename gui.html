@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUBWAY ANOMALY — Pixel Art MDP Game</title>
+  <link rel="stylesheet" href="/assets/css/game.css">
+</head>
+<body>
+  <!-- TOP HUD -->
+  <header class="hud-bar">
+    <div class="hud-brand">
+      <div class="hud-badge"></div>
+      <div>
+        <h1 class="hud-title" id="hud-title">SUBWAY ANOMALY</h1>
+        <p class="hud-sub">16-BIT MDP EXPLORATION · PROBABILITIES FROM BACKEND</p>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-chip">
+        <span class="lbl">Episode</span>
+        <span class="val" id="stat-ep">1</span>
+      </div>
+      <div class="stat-chip">
+        <span class="lbl">Steps</span>
+        <span class="val" id="stat-steps">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="lbl">Reward</span>
+        <span class="val" id="stat-reward">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="lbl">Best</span>
+        <span class="val warn" id="stat-best">—</span>
+      </div>
+      <div class="stat-chip">
+        <span class="lbl">Location</span>
+        <span class="val loc" id="stat-loc">TICKET HALL</span>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <select id="game-select" class="px-select" title="Select game.json"></select>
+      <button id="reveal-btn" class="px-btn cyan" title="Toggle MDP reveal overlay">Reveal MDP</button>
+      <button id="arena-btn" class="px-btn" title="Open Agent Arena">Agent Arena</button>
+      <button id="sound-btn" class="px-btn" title="Toggle retro sound effects">SFX: OFF</button>
+      <label class="vol-wrap" title="SFX Volume">
+        VOL
+        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.35">
+      </label>
+      <button id="new-ep-btn" class="px-btn yellow">New Episode</button>
+    </div>
+  </header>
+
+  <!-- API Error Banner -->
+  <div id="error-banner" class="error-banner" role="alert">
+    <span id="error-text"></span>
+    <button id="error-close" class="px-btn red">Dismiss</button>
+  </div>
+
+  <!-- MAIN GAME SHELL -->
+  <main class="game-shell">
+    <!-- Main Pixel Art Viewport -->
+    <section class="viewport-panel px-box">
+      <div class="canvas-stage">
+        <div id="scene-tag" class="scene-tag">TICKET HALL</div>
+        <div id="agent-banner" class="agent-banner">AGENT DEMO</div>
+        <canvas id="game-canvas" width="320" height="180" aria-label="Subway Anomaly Pixel Art World"></canvas>
+
+        <!-- Victory / Game Over Screen -->
+        <div id="terminal-overlay" class="terminal-overlay">
+          <div id="terminal-card" class="terminal-card">
+            <h2 id="overlay-title">ESCAPED!</h2>
+            <p id="overlay-desc">You reached the surface exit.</p>
+            <div class="terminal-metrics">
+              <div class="terminal-metric">
+                <span class="lbl">FINAL REWARD</span>
+                <span class="val" id="overlay-reward">0</span>
+              </div>
+              <div class="terminal-metric">
+                <span class="lbl">STEPS TAKEN</span>
+                <span class="val" id="overlay-steps">0</span>
+              </div>
+            </div>
+            <button id="overlay-play-again" class="px-btn yellow" style="width:100%;">Play Again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Panel -->
+    <aside class="action-panel px-box">
+      <div class="panel-head">
+        <h2>Available Actions</h2>
+        <span style="font-size:10px;color:#93a7be;">KEYS 1-9</span>
+      </div>
+      <div class="panel-body">
+        <div id="action-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="side-section">
+          <div class="side-label">Field Notes</div>
+          <div class="hint-box">
+            All transitions and rewards are computed live by <strong>gui.py</strong> using the original <strong>game.json</strong> MDP. Other groups' agents continue playing through <strong>runner.py</strong> unchanged.
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom RPG Dialogue & History -->
+    <section class="dialogue-panel px-box">
+      <div class="dialogue-box">
+        <div class="dialogue-speaker">
+          <span id="dialogue-speaker">TICKET HALL</span>
+          <span style="color:#43d9e8;">SUBWAY LOG</span>
+        </div>
+        <p class="dialogue-text" id="dialogue-text">Loading station data...</p>
+        <div class="dialogue-transition" id="dialogue-transition"></div>
+      </div>
+      <div class="log-box">
+        <div class="log-head">
+          <span>Episode History</span>
+          <span id="log-count">0 STEPS</span>
+        </div>
+        <div class="log-list" id="log-list">
+          <div style="color:#93a7be;padding:4px 0;">No moves yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MDP Reveal Modal -->
+  <div id="mdp-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="MDP Information Overlay">
+    <div class="modal-window">
+      <div class="panel-head">
+        <h2>MDP Inspector (Live from /api/game?reveal=1)</h2>
+        <button id="close-mdp-btn" class="px-btn red">Close</button>
+      </div>
+      <div id="mdp-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Agent Arena Modal -->
+  <div id="arena-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Agent Arena">
+    <div class="modal-window yellow">
+      <div class="panel-head">
+        <h2>Agent Arena (runner.py)</h2>
+        <button id="close-arena-btn" class="px-btn red">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="arena-form">
+          <label style="font-size:12px;color:#93a7be;">Agent:</label>
+          <select id="arena-agent" class="px-select"></select>
+          <label style="font-size:12px;color:#93a7be;">Episodes:</label>
+          <input id="arena-episodes" class="px-input" type="number" min="1" max="500" value="100" style="width:76px;">
+          <button id="arena-run-btn" class="px-btn cyan">Train Agent</button>
+          <button id="arena-watch-btn" class="px-btn yellow" disabled>Watch Demo</button>
+        </div>
+        <div id="arena-status" class="hint-box">
+          Select a Python agent from this folder and train it on the current MDP via <strong>POST /api/run_agent</strong>.
+        </div>
+        <div id="arena-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/audio.js"></script>
+  <script src="/assets/js/player.js"></script>
+  <script src="/assets/js/scenes.js"></script>
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{
+  "name": "Subway Anomaly",
+  "discount": 1.0,
+  "start": "ticket_hall",
+  "terminals": ["exit_surface", "void_trap"],
+  "actions": {
+    "ticket_hall": {
+      "take_refund": [
+        {"to": "exit_surface", "prob": 1.0, "reward": 12}
+      ],
+      "enter_gate": [
+        {"to": "corridor_8", "prob": 0.8, "reward": -4},
+        {"to": "ticket_hall", "prob": 0.2, "reward": -6}
+      ],
+      "side_stairs": [
+        {"to": "platform_a", "prob": 0.7, "reward": -5},
+        {"to": "switch_room", "prob": 0.3, "reward": -8}
+      ]
+    },
+    "corridor_8": {
+      "check_poster": [
+        {"to": "platform_a", "prob": 0.65, "reward": -2},
+        {"to": "corridor_8", "prob": 0.35, "reward": -3}
+      ],
+      "turn_back": [
+        {"to": "ticket_hall", "prob": 0.9, "reward": -1},
+        {"to": "void_trap", "prob": 0.1, "reward": -40}
+      ],
+      "sprint_ahead": [
+        {"to": "platform_b", "prob": 0.5, "reward": -5},
+        {"to": "switch_room", "prob": 0.5, "reward": -4}
+      ]
+    },
+    "switch_room": {
+      "flip_alpha": [
+        {"to": "signal_tower", "prob": 0.75, "reward": -3},
+        {"to": "corridor_8", "prob": 0.25, "reward": -5}
+      ],
+      "flip_beta": [
+        {"to": "platform_b", "prob": 0.8, "reward": -2},
+        {"to": "void_trap", "prob": 0.2, "reward": -60}
+      ],
+      "wait_quietly": [
+        {"to": "switch_room", "prob": 0.5, "reward": -2},
+        {"to": "platform_a", "prob": 0.5, "reward": -1}
+      ]
+    },
+    "platform_a": {
+      "board_local": [
+        {"to": "platform_b", "prob": 0.85, "reward": -3},
+        {"to": "corridor_8", "prob": 0.15, "reward": -6}
+      ],
+      "walk_tunnel": [
+        {"to": "maintenance", "prob": 0.7, "reward": -4},
+        {"to": "switch_room", "prob": 0.3, "reward": -3}
+      ],
+      "emergency_exit": [
+        {"to": "exit_surface", "prob": 0.9, "reward": 18},
+        {"to": "void_trap", "prob": 0.1, "reward": -50}
+      ]
+    },
+    "platform_b": {
+      "board_express": [
+        {"to": "exit_surface", "prob": 0.85, "reward": 45},
+        {"to": "void_trap", "prob": 0.15, "reward": -100}
+      ],
+      "cross_track": [
+        {"to": "signal_tower", "prob": 0.8, "reward": -4},
+        {"to": "platform_a", "prob": 0.2, "reward": -6}
+      ],
+      "hide_bench": [
+        {"to": "maintenance", "prob": 0.6, "reward": -2},
+        {"to": "platform_b", "prob": 0.4, "reward": -4}
+      ]
+    },
+    "maintenance": {
+      "unlock_hatch": [
+        {"to": "signal_tower", "prob": 0.9, "reward": -3},
+        {"to": "void_trap", "prob": 0.1, "reward": -30}
+      ],
+      "pull_lever": [
+        {"to": "exit_surface", "prob": 0.75, "reward": 60},
+        {"to": "maintenance", "prob": 0.25, "reward": -5}
+      ]
+    },
+    "signal_tower": {
+      "override_grid": [
+        {"to": "exit_surface", "prob": 0.92, "reward": 95},
+        {"to": "void_trap", "prob": 0.08, "reward": -100}
+      ],
+      "manual_escape": [
+        {"to": "exit_surface", "prob": 1.0, "reward": 55}
+      ]
+    }
+  }
+}
